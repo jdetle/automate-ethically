@@ -48,7 +48,7 @@ essentially none of its own. A short, named list of exceptions:
 
 1. A small first-party pageview beacon (inline `<script>` in `Base.astro`) that
    POSTs to our own [s10](#analytics-s10) instance. No third-party origin, no
-   persistent identifier (no `localStorage`), no DOM/input capture.
+   identifiers by default (opt in at /privacy), no DOM/input capture.
 2. The Action Network form embed, scoped to `/act` only, with a `<noscript>`
    link-out to the AN-hosted page so the page still works without JS.
 3. Full-text search on `/search`, via [Pagefind](https://pagefind.app) — its
@@ -159,8 +159,7 @@ other page is still plain prerendered HTML; see the adapter note in
 ## Analytics: s10
 
 We track how the site performs — which pages get read, roughly how many
-people visit — but we expunge anything that could identify a visitor before
-it's ever stored. This runs on [s10](https://github.com/jdetle) (John's
+people visit. Optional random browser and session IDs expire after 180 days and 30 minutes of inactivity respectively. This runs on [s10](https://github.com/jdetle) (John's
 in-house observability platform, already live in `rg-platform`/`cae-platform`)
 rather than a third-party product — consistent with the site's argument that
 people, not opaque systems, should be accountable for what's collected.

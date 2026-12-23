@@ -12,8 +12,7 @@ import Stitch from "../components/ui/Stitch.astro";
 >
 	<Hero eyebrow="Privacy" title="What this site knows about you." titleId="privacy-title">
 		<p class="ae-hero-sub">
-			Short version: almost nothing, and nothing that points at you. The longer
-			version is below, with enough detail to check rather than trust.
+			Page counts are anonymous by default. You can choose to help us measure return visits.
 		</p>
 	</Hero>
 
@@ -22,19 +21,18 @@ import Stitch from "../components/ui/Stitch.astro";
 	<Section eyebrow="In plain language" title="The whole answer in five lines" titleId="plain-title">
 		<div class="ae-prose">
 			<ul>
-				<li>No cookies. Nothing is stored on your device.</li>
+				<li>No analytics cookies. Optional visit counts use local browser storage.</li>
 				<li>No accounts, and nothing that follows you to another website.</li>
 				<li>
-					We count which pages get read and roughly how many people visit. We
-					do not know which of those visits were yours.
+					We count page views. We link visits only if you allow it below.
 				</li>
 				<li>Nothing you type into this site is kept.</li>
 				<li>No advertising company, analytics company, or data broker is involved.</li>
 			</ul>
-			<p>
-				That is the entire answer for most people. Everything below is for
-				readers who would rather verify it than be told it.
-			</p>
+			<h3 id="visits">Optional visit counts</h3>
+			<p>If you allow it, we store a random browser ID for up to 180 days and a visit ID that changes after 30 minutes of inactivity. We send them with page views and guide actions to measure return visits and journeys. Turning this off clears both IDs for future activity. We respect Do Not Track and Global Privacy Control.</p>
+			<p id="visit-status" role="status">Off by default.</p>
+			<button type="button" class="visit-button" id="visit-choice" hidden>Allow visit counts</button>
 		</div>
 	</Section>
 
@@ -48,15 +46,15 @@ import Stitch from "../components/ui/Stitch.astro";
 			</p>
 			<ul>
 				<li><code>pathname</code>, the page you loaded</li>
-				<li><code>referrer</code>, the page that linked you here, if any</li>
+				<li><code>referrer</code>, the referring hostname or a direct or internal label</li>
 				<li><code>device_type</code>, one of <code>mobile</code>, <code>tablet</code>, <code>desktop</code></li>
 				<li><code>occurred_at</code>, when it happened</li>
 				<li>
 					<code>signal_id</code>, a random one-time value that names
 					<em>this message</em> so a retry isn't counted as a second visit. A
-					new one is generated for every request and nothing is kept, so two
-					requests from you share nothing that could join them back together.
+					new one is generated for every request.
 				</li>
+				<li>Only with your permission, <code>anonymous_id</code> and <code>session_id</code>.</li>
 			</ul>
 			<p>
 				On the guide page only, the same beacon sends one more line per reply,
@@ -69,9 +67,7 @@ import Stitch from "../components/ui/Stitch.astro";
 				nothing you typed.
 			</p>
 			<p>
-				There is no visitor ID, no session ID, no fingerprint, and no capture
-				of anything you click or type. The one <code>localStorage</code> write
-				this site makes is on the guide page and is not analytics: it
+				We do not fingerprint your device. Separately, the guide
 				remembers whether you asked for replies to be read aloud, so you don't
 				have to press the button again on every visit. The source is one short file you can read in a minute:
 				<a href="/beacon.js">/beacon.js</a>. It is served as a plain file
@@ -99,11 +95,9 @@ import Stitch from "../components/ui/Stitch.astro";
 				someone reasoning backwards to an individual.
 			</p>
 			<p>
-				This site does something different and simpler. It minimises at
-				collection: because no identifier is ever recorded, there is no row
-				anywhere that is about you, and therefore nothing to re-identify from
-				a per-person record.
-			</p>
+				By default, each view stands alone. If you opt in, the random IDs let us
+				link activity from the same browser. Clearing local storage or turning off visit counts
+				stops future linking without deleting earlier records.</p>
 			<Callout tone="warn" title="Where that falls short.">
 				Minimisation is not a formal guarantee, and we are not going to
 				call it one. On a low-traffic site, an unusual referrer combined
@@ -180,3 +174,7 @@ import Stitch from "../components/ui/Stitch.astro";
 		</div>
 	</Section>
 </Page>
+
+<style>
+.visit-button { background: var(--ae-ink); color: var(--ae-paper); padding: .7rem 1.2rem; border-radius: .4rem; cursor: pointer; font: inherit; }
+</style>

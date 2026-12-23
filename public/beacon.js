@@ -1,4 +1,4 @@
-// Pageview beacon, plus a named-event hook for the guide — no persistent
+// Pageview beacon, plus a named-event hook for the guide — opt-in browser
 // identifier, no DOM capture, no third-party origin. Envelopes go to our own
 // /telemetry/ path, which nginx forwards to our own s10 tenant. See README's
 // Analytics section and /privacy, which lists every field by name.
@@ -26,9 +26,7 @@
 	 * key — a retried or duplicated envelope collapses to one row instead of
 	 * being counted twice.
 	 *
-	 * It identifies the *message*, not the sender: a fresh one is minted per
-	 * envelope, nothing is stored, and two envelopes from the same visitor
-	 * share nothing that could join them back together.
+	 * It identifies the *message*, not the sender: a fresh one is minted per envelope.
 	 */
 	function signalId() {
 		let ts = Date.now();
@@ -47,19 +45,98 @@
 		return out;
 	}
 
+	// The presence of a non-expired browser key represents explicit opt-in.
+	// Storage is origin-local. There is no account, domain or device fingerprint.
+	const visitKey = "s10.visit.v1";
+	const lifetime = 180 * 86400000;
+	const idle = 30 * 60000;
+	function privacyBlocked() {
+	  return navigator.doNotTrack === "1" || navigator.doNotTrack === "yes" ||
+	    navigator.globalPrivacyControl === true;
+	}
+
+	function setVisits(allow) {
+	  try {
+	    if (!allow || privacyBlocked()) {
+	      localStorage.removeItem(visitKey);
+	      return true;
+	    }
+	    const now = Date.now();
+	    localStorage.setItem(visitKey, JSON.stringify({
+	      browser: crypto.randomUUID(), session: crypto.randomUUID(), last: now, until: now + lifetime,
+	    }));
+	    return true;
+	  } catch { return false; }
+	}
+
+	function visitIdentity(touch = true) {
+	  try {
+	    if (privacyBlocked()) { setVisits(false); return; }
+	    const value = localStorage.getItem(visitKey);
+	    if (!value) return;
+	    const record = JSON.parse(value);
+	    const now = Date.now();
+	    const valid = (id) => typeof id === "string" &&
+	      /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id);
+	    if (!valid(record?.browser) || !valid(record.session) || !Number.isFinite(record.last) ||
+	        !Number.isFinite(record.until) || record.until <= now || record.until > now + lifetime) {
+	      setVisits(false);
+	      return;
+	    }
+	    if (touch) {
+	      if (now - record.last >= idle || record.last > now) record.session = crypto.randomUUID();
+	      record.last = now;
+	      localStorage.setItem(visitKey, JSON.stringify(record));
+	    }
+	    return { anonymous_id: record.browser, session_id: record.session };
+	  } catch { return; }
+	}
+
+	const choice = document.getElementById("visit-choice");
+	const status = document.getElementById("visit-status");
+	if (choice && status) {
+	    const refresh = () => {
+	        const active = !!visitIdentity(false);
+	        choice.hidden = privacyBlocked();
+	        choice.textContent = active ? "Turn off visit counts" : "Allow visit counts";
+	        status.textContent = privacyBlocked() ? "Blocked by your browser." :
+	          active ? "On for this browser." : "Off for this browser.";
+	    };
+	    refresh();
+	    addEventListener("storage", refresh);
+	    choice.addEventListener("click", () => {
+	        if (!setVisits(!visitIdentity(false))) {
+	            status.textContent = "Could not save your choice in this browser.";
+	            return;
+	        }
+	        refresh();
+	    });
+	}
+	function referral() {
+	    if (!document.referrer) return "$direct";
+	    try {
+	        const from = new URL(document.referrer);
+	        if (from.origin === location.origin) return "/";
+	        return ["https:", "http:"].includes(from.protocol) ? from.hostname : undefined;
+	    } catch { return undefined; }
+	}
+
 	function send(fields) {
+		if (privacyBlocked()) return;
 		try {
 			const envelope = {
 				schema_version: "s10/2",
 				signal_id: signalId(),
 				occurred_at: new Date().toISOString(),
 				...fields,
+				identity: visitIdentity(),
 			};
 			fetch(ENDPOINT, {
 				method: "POST",
 				headers: { "Content-Type": "application/x-ndjson" },
 				body: `${JSON.stringify(envelope)}\n`,
 				keepalive: true,
+				referrerPolicy: "no-referrer",
 			}).catch(() => {});
 		} catch {
 			// analytics must never break the page
@@ -93,7 +170,7 @@
 		name: location.pathname,
 		context: {
 			pathname: location.pathname,
-			referrer: document.referrer || undefined,
+			referrer: referral(),
 			device_type: deviceType(),
 		},
 	});
