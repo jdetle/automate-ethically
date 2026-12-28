@@ -1,5 +1,6 @@
 ---
 import Page from "../layouts/Page.astro";
+import { BASE } from "../lib/base";
 import Callout from "../components/ui/Callout.astro";
 import Hero from "../components/ui/Hero.astro";
 import Section from "../components/ui/Section.astro";
@@ -81,6 +82,14 @@ import Stitch from "../components/ui/Stitch.astro";
 				something we route around: the path is not disguised, and an
 				ad blocker that blocks it is behaving correctly.
 			</p>
+			{BASE && (
+				<p>
+					These pages share the jdetle.com domain with a personal site that
+					has <a href="https://jdetle.com/privacy">its own privacy page</a> and
+					its own cookies. Your browser sends those cookies with requests to
+					these pages too. These pages set none and use none of them.
+				</p>
+			)}
 		</div>
 	</Section>
 

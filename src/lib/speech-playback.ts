@@ -24,6 +24,7 @@
 // context runs at whatever rate the device prefers and each AudioBuffer
 // declares 24000, which the browser resamples on playback.
 
+import { BASE } from "./base";
 import { BANDS } from "./guide-orb-state";
 
 const SAMPLE_RATE = 24000;
@@ -35,7 +36,7 @@ let configuredPromise: Promise<boolean> | null = null;
 
 /** One quiet probe per page load, rather than a failing POST per utterance. */
 export function speechConfigured(): Promise<boolean> {
-	configuredPromise ??= fetch("/api/speech")
+	configuredPromise ??= fetch(`${BASE}/api/speech`)
 		.then((r) => (r.ok ? r.json() : { configured: false }))
 		.then((j: { configured?: boolean }) => Boolean(j.configured))
 		.catch(() => false);
@@ -234,7 +235,7 @@ export function startSpeech(
 
 		let response: Response;
 		try {
-			response = await fetch("/api/speech", {
+			response = await fetch(`${BASE}/api/speech`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ text: spoken, sessionToken: await sessionToken() }),

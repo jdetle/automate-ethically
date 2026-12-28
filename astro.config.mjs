@@ -3,8 +3,11 @@ import sitemap from "@astrojs/sitemap";
 import pagefindDev from "./integrations/pagefind-dev.mjs";
 import { defineConfig } from "astro/config";
 
+// The site can live on its own domain or under a path on jdetle.com.
+// scripts/export-to-jdetle.sh sets both of these.
 export default defineConfig({
-	site: "https://automate-ethically.com",
+	site: process.env.SITE_ORIGIN ?? "https://automate-ethically.com",
+	base: process.env.SITE_BASE ?? "/",
 	trailingSlash: "never",
 	build: {
 		inlineStylesheets: "auto",

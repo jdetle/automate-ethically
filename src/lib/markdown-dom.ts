@@ -21,6 +21,7 @@
 // javascript:, data:, and friends are dropped to plain text.
 
 import { marked, type Token, type Tokens } from "marked";
+import { BASE } from "./base";
 
 function isSafeHref(href: string): { ok: boolean; external: boolean } {
 	const trimmed = href.trim();
@@ -86,7 +87,8 @@ function appendInline(parent: Node, tokens: Token[] | undefined, raw?: string) {
 					break;
 				}
 				const a = document.createElement("a");
-				a.href = link.href;
+				// The guide names this site's pages from the root, as in "/act".
+				a.href = link.href.trim().startsWith("/") ? `${BASE}${link.href.trim()}` : link.href;
 				if (external) {
 					a.target = "_blank";
 					a.rel = "noopener noreferrer";

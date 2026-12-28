@@ -6,6 +6,7 @@ import "../styles/motion.css";
 import "../styles/site.css";
 import "../styles/print.css";
 import ogVersions from "../data/og-manifest.json";
+import { BASE } from "../lib/base";
 
 interface Props {
 	title: string;
@@ -25,7 +26,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogVersion = (ogVersions as Record<string, string>)[
 	ogImage.replace(/^\/og\//, "").replace(/\.png$/, "")
 ];
-const ogImageUrl = new URL(ogVersion ? `${ogImage}?v=${ogVersion}` : ogImage, Astro.site);
+const ogImageUrl = new URL(`${BASE}${ogImage}${ogVersion ? `?v=${ogVersion}` : ""}`, Astro.site);
 ---
 
 <!doctype html>

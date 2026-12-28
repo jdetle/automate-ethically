@@ -8,13 +8,15 @@
 // This removes that list only after the search UI has really mounted, so a
 // missing index, a blocked script, or a thrown constructor all leave the
 // visitor with something they can use rather than an empty box.
+const BASE_URL = new URL(".", document.currentScript.src).pathname;
+
 window.addEventListener("DOMContentLoaded", () => {
 	const host = document.getElementById("search");
 	const fallback = document.getElementById("search-fallback");
 	if (!host || typeof PagefindUI === "undefined") return;
 
 	try {
-		new PagefindUI({ element: "#search", showSubResults: true });
+		new PagefindUI({ element: "#search", showSubResults: true, baseUrl: BASE_URL });
 	} catch {
 		return;
 	}

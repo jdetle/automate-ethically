@@ -1,5 +1,6 @@
 ---
 import Page from "../layouts/Page.astro";
+import { HOME } from "../lib/base";
 import ActionMatcher from "../components/ui/ActionMatcher.astro";
 import Button from "../components/ui/Button.astro";
 import Callout from "../components/ui/Callout.astro";
@@ -88,7 +89,7 @@ const email = "join@automate-ethically.com";
 					<Button
 						size="sm"
 						variant="secondary"
-						href={`mailto:?subject=${encodeURIComponent("Thought you'd want to see this")}&body=${encodeURIComponent("https://automate-ethically.com")}`}
+						href={`mailto:?subject=${encodeURIComponent("Thought you'd want to see this")}&body=${encodeURIComponent(HOME)}`}
 					>Email one neighbor</Button>
 					<Button size="sm" variant="secondary" href="/toolkit/one-pager">Print it</Button>
 				</div>
