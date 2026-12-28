@@ -18,7 +18,10 @@
 // because analytics is fire-and-forget nothing anywhere said so. Anything
 // added here must be checked against services/s10/s10-schema/src/envelope.rs.
 (() => {
-	const ENDPOINT = "/telemetry/v2/envelopes";
+	// "" on the site's own domain, "/automate-ethically" on jdetle.com.
+	const script = document.currentScript?.src;
+	const BASE = script ? new URL(".", script).pathname.slice(0, -1) : "";
+	const ENDPOINT = `${BASE}/telemetry/v2/envelopes`;
 	const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
 	/**
@@ -47,7 +50,8 @@
 
 	// The presence of a non-expired browser key represents explicit opt-in.
 	// Storage is origin-local. There is no account, domain or device fingerprint.
-	const visitKey = "s10.visit.v1";
+	// The mount path keeps this choice separate from any other site on the origin.
+	const visitKey = `s10.visit.v1${BASE}`;
 	const lifetime = 180 * 86400000;
 	const idle = 30 * 60000;
 	function privacyBlocked() {

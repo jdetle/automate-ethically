@@ -1,7 +1,9 @@
 ---
 // Shared header for every route. Anchor links use full paths ("/#clock") so
 // they work correctly from pages other than the home page.
-const path = Astro.url.pathname;
+import { BASE } from "../lib/base";
+
+const path = Astro.url.pathname.slice(BASE.length);
 const isToolkit = path.startsWith("/toolkit");
 const isAct = path.startsWith("/act");
 ---

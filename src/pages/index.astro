@@ -1,5 +1,6 @@
 ---
 import Page from "../layouts/Page.astro";
+import { HOME } from "../lib/base";
 import ActionMatcher from "../components/ui/ActionMatcher.astro";
 import Button from "../components/ui/Button.astro";
 import Callout from "../components/ui/Callout.astro";
@@ -19,8 +20,8 @@ import Stitch from "../components/ui/Stitch.astro";
 		"@context": "https://schema.org",
 		"@type": "Organization",
 		name: "Automate Ethically",
-		url: "https://automate-ethically.com",
-		logo: "https://automate-ethically.com/favicon.svg",
+		url: HOME,
+		logo: `${HOME}/favicon.svg`,
 		sameAs: ["https://jdetle.com", "https://github.com/jdetle/automate-ethically"],
 	})} />
 

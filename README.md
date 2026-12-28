@@ -274,6 +274,13 @@ council agenda as current. On a site whose entire argument is that automated
 decisions should be answerable, quietly replaying a stale civic answer is the
 wrong trade. Prompt caching gets most of the saving without any of that risk.
 
+## Serving under jdetle.com
+
+`scripts/export-to-jdetle.sh <rust-blog checkout>` builds the site for
+`jdetle.com/automate-ethically` and copies the pages into rust-blog, which
+serves them. A normal build still targets automate-ethically.com. Write links
+from the root (`/act`); the build adds the path.
+
 ## Deploy
 
 Azure Container Apps. `az acr build` builds the image on ACR (no Docker daemon

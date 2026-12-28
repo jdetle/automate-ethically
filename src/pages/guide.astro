@@ -167,6 +167,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
 <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 
 <script>
+	import { BASE } from "../lib/base";
 	import { decayOrb, pulseFromText, setLevelAndSpectrum, setOrbConversationState } from "../lib/guide-orb-state";
 	import {
 		audioContextReady,
@@ -343,7 +344,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
 	async function requestSession(): Promise<string> {
 		const turnstileToken = await getTurnstileToken();
-		const res = await fetch("/api/session", {
+		const res = await fetch(`${BASE}/api/session`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ turnstileToken }),
@@ -511,7 +512,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
 	// side either (see api/geo.ts) — if it fails or comes back empty, the
 	// chips just fall back to generic "your area" phrasing rather than
 	// blocking anything.
-	void fetch("/api/geo")
+	void fetch(`${BASE}/api/geo`)
 		.then((r) => (r.ok ? r.json() : {}))
 		.then((geo: { city?: string; region?: string }) => {
 			const place = [geo.city, geo.region].filter(Boolean).join(", ") || null;
@@ -1015,7 +1016,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
 			}
 
 			const post = (token: string) =>
-				fetch("/api/guide", {
+				fetch(`${BASE}/api/guide`, {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify({ message, history: history.slice(0, -1), sessionToken: token }),
