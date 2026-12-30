@@ -118,7 +118,7 @@ jobs:
           # into a non-event; a genuine build error still fails all three and
           # still fails the run.
           for attempt in 1 2 3; do
-            if az acr build --registry "$ACR_NAME" \
+            if python3 -B .github/ci/rebuild.py --registry "$ACR_NAME" \
               --subscription "$AZURE_SUBSCRIPTION_ID" \
               --build-arg "PUBLIC_TURNSTILE_SITE_KEY=$PUBLIC_TURNSTILE_SITE_KEY" \
               --image "automate-ethically:$TAG" --file Dockerfile .; then
